@@ -10,6 +10,7 @@ class StorageService {
   static const _kPet = 'kf_equipped_pet_v3';
   static const _kPrimary = 'kf_primary_weapon_v3';
   static const _kSecondary = 'kf_secondary_weapon_v3';
+  static const _kEmote = 'kf_equipped_emote_v4';
   static const _kMap = 'kf_selected_map_v3';
   static const _kHud = 'kf_hud_settings_v3';
   static const _kServerUrl = 'kf_mp_server_url_v3';
@@ -90,6 +91,7 @@ class StorageService {
       'pet': prefs.getString(_kPet) ?? 'kitsune',
       'primary': prefs.getString(_kPrimary) ?? 'm4a1_dragon',
       'secondary': prefs.getString(_kSecondary) ?? 'mp40_sakura',
+      'emote': prefs.getString(_kEmote) ?? 'rocky',
       'map': prefs.getString(_kMap) ?? 'isla_sakura',
     };
   }
@@ -99,6 +101,7 @@ class StorageService {
     String? pet,
     String? primary,
     String? secondary,
+    String? emote,
     String? map,
   }) async {
     final prefs = await SharedPreferences.getInstance();
@@ -106,6 +109,7 @@ class StorageService {
     if (pet != null) await prefs.setString(_kPet, pet);
     if (primary != null) await prefs.setString(_kPrimary, primary);
     if (secondary != null) await prefs.setString(_kSecondary, secondary);
+    if (emote != null) await prefs.setString(_kEmote, emote);
     if (map != null) await prefs.setString(_kMap, map);
   }
 

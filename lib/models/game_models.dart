@@ -114,6 +114,38 @@ class WeaponDef {
   });
 }
 
+class EmoteDef {
+  final String id;
+  final String name;
+  final String emoji;
+  final String description;
+  final String rarity;
+  final Color color;
+  final Color accentColor;
+  final bool isDance;
+  final bool isFree;
+  final int priceGold;
+  final int priceDiamonds;
+  final double durationSec;
+
+  const EmoteDef({
+    required this.id,
+    required this.name,
+    required this.emoji,
+    required this.description,
+    required this.rarity,
+    required this.color,
+    required this.accentColor,
+    this.isDance = false,
+    this.isFree = false,
+    this.priceGold = 0,
+    this.priceDiamonds = 0,
+    this.durationSec = 2.6,
+  });
+
+  String get bubbleText => '$emoji $name';
+}
+
 class MapDef {
   final String id;
   final String name;
@@ -173,6 +205,7 @@ class UserAccount {
   final List<String> unlockedHeroIds;
   final List<String> unlockedPetIds;
   final List<String> unlockedWeaponIds;
+  final List<String> unlockedEmoteIds;
   final List<String> claimedMissionIds;
 
   const UserAccount({
@@ -196,6 +229,7 @@ class UserAccount {
     this.unlockedHeroIds = const ['kairo', 'yuki', 'akira'],
     this.unlockedPetIds = const ['kitsune', 'lobo'],
     this.unlockedWeaponIds = const ['m4a1_dragon', 'mp40_sakura', 'm1887_furia'],
+    this.unlockedEmoteIds = const ['rocky', 'gg_flame'],
     this.claimedMissionIds = const [],
   });
 
@@ -249,6 +283,7 @@ class UserAccount {
     List<String>? unlockedHeroIds,
     List<String>? unlockedPetIds,
     List<String>? unlockedWeaponIds,
+    List<String>? unlockedEmoteIds,
     List<String>? claimedMissionIds,
   }) {
     return UserAccount(
@@ -272,6 +307,7 @@ class UserAccount {
       unlockedHeroIds: unlockedHeroIds ?? this.unlockedHeroIds,
       unlockedPetIds: unlockedPetIds ?? this.unlockedPetIds,
       unlockedWeaponIds: unlockedWeaponIds ?? this.unlockedWeaponIds,
+      unlockedEmoteIds: unlockedEmoteIds ?? this.unlockedEmoteIds,
       claimedMissionIds: claimedMissionIds ?? this.claimedMissionIds,
     );
   }
@@ -297,43 +333,53 @@ class UserAccount {
         'unlockedHeroIds': unlockedHeroIds,
         'unlockedPetIds': unlockedPetIds,
         'unlockedWeaponIds': unlockedWeaponIds,
+        'unlockedEmoteIds': unlockedEmoteIds,
         'claimedMissionIds': claimedMissionIds,
       };
 
-  factory UserAccount.fromJson(Map<String, dynamic> j) => UserAccount(
-        uid: j['uid'] as String? ?? 'KF-100001',
-        displayName: j['displayName'] as String? ?? 'KAZE_PRO',
-        email: j['email'] as String? ?? '',
-        provider: AuthProviderType.values.firstWhere(
-          (e) => e.name == (j['provider'] as String? ?? 'guest'),
-          orElse: () => AuthProviderType.guest,
-        ),
-        photoUrl: j['photoUrl'] as String?,
-        avatarHeroId: j['avatarHeroId'] as String? ?? 'kairo',
-        level: j['level'] as int? ?? 12,
-        xp: j['xp'] as int? ?? 0,
-        gold: j['gold'] as int? ?? 4500,
-        diamonds: j['diamonds'] as int? ?? 320,
-        rankPoints: j['rankPoints'] as int? ?? 2480,
-        matchesPlayed: j['matchesPlayed'] as int? ?? 0,
-        wins: j['wins'] as int? ?? 0,
-        kills: j['kills'] as int? ?? 0,
-        headshots: j['headshots'] as int? ?? 0,
-        booyahPassXp: j['booyahPassXp'] as int? ?? 180,
-        isGoogleVerified: j['isGoogleVerified'] as bool? ?? false,
-        unlockedHeroIds:
-            (j['unlockedHeroIds'] as List<dynamic>?)?.cast<String>() ??
-                const ['kairo', 'yuki', 'akira'],
-        unlockedPetIds:
-            (j['unlockedPetIds'] as List<dynamic>?)?.cast<String>() ??
-                const ['kitsune', 'lobo'],
-        unlockedWeaponIds:
-            (j['unlockedWeaponIds'] as List<dynamic>?)?.cast<String>() ??
-                const ['m4a1_dragon', 'mp40_sakura', 'm1887_furia'],
-        claimedMissionIds:
-            (j['claimedMissionIds'] as List<dynamic>?)?.cast<String>() ??
-                const [],
-      );
+  factory UserAccount.fromJson(Map<String, dynamic> j) {
+    final rawEmotes =
+        (j['unlockedEmoteIds'] as List<dynamic>?)?.cast<String>() ??
+            const ['rocky', 'gg_flame'];
+    final emotes = rawEmotes.contains('rocky')
+        ? rawEmotes
+        : <String>['rocky', ...rawEmotes];
+    return UserAccount(
+      uid: j['uid'] as String? ?? 'KF-100001',
+      displayName: j['displayName'] as String? ?? 'KAZE_PRO',
+      email: j['email'] as String? ?? '',
+      provider: AuthProviderType.values.firstWhere(
+        (e) => e.name == (j['provider'] as String? ?? 'guest'),
+        orElse: () => AuthProviderType.guest,
+      ),
+      photoUrl: j['photoUrl'] as String?,
+      avatarHeroId: j['avatarHeroId'] as String? ?? 'kairo',
+      level: j['level'] as int? ?? 12,
+      xp: j['xp'] as int? ?? 0,
+      gold: j['gold'] as int? ?? 4500,
+      diamonds: j['diamonds'] as int? ?? 320,
+      rankPoints: j['rankPoints'] as int? ?? 2480,
+      matchesPlayed: j['matchesPlayed'] as int? ?? 0,
+      wins: j['wins'] as int? ?? 0,
+      kills: j['kills'] as int? ?? 0,
+      headshots: j['headshots'] as int? ?? 0,
+      booyahPassXp: j['booyahPassXp'] as int? ?? 180,
+      isGoogleVerified: j['isGoogleVerified'] as bool? ?? false,
+      unlockedHeroIds:
+          (j['unlockedHeroIds'] as List<dynamic>?)?.cast<String>() ??
+              const ['kairo', 'yuki', 'akira'],
+      unlockedPetIds:
+          (j['unlockedPetIds'] as List<dynamic>?)?.cast<String>() ??
+              const ['kitsune', 'lobo'],
+      unlockedWeaponIds:
+          (j['unlockedWeaponIds'] as List<dynamic>?)?.cast<String>() ??
+              const ['m4a1_dragon', 'mp40_sakura', 'm1887_furia'],
+      unlockedEmoteIds: emotes,
+      claimedMissionIds:
+          (j['claimedMissionIds'] as List<dynamic>?)?.cast<String>() ??
+              const [],
+    );
+  }
 }
 
 class FriendEntry {
@@ -988,6 +1034,78 @@ class GameCatalog {
     ),
   ];
 
+  static const List<EmoteDef> emotes = [
+    EmoteDef(
+      id: 'rocky',
+      name: 'Rocky',
+      emoji: '🕺',
+      description: 'Baile gratis de campeón con ritmo eléctrico y giro final.',
+      rarity: 'GRATIS',
+      color: Color(0xFFFFB703),
+      accentColor: Color(0xFFFF3B5C),
+      isDance: true,
+      isFree: true,
+      durationSec: 3.2,
+    ),
+    EmoteDef(
+      id: 'gg_flame',
+      name: 'GG Fuego',
+      emoji: '🔥',
+      description: 'Saludo clásico de respeto al terminar un duelo.',
+      rarity: 'GRATIS',
+      color: Color(0xFFFF6B35),
+      accentColor: Color(0xFFFFD166),
+      isFree: true,
+      durationSec: 2.2,
+    ),
+    EmoteDef(
+      id: 'sakura_flow',
+      name: 'Flujo Sakura',
+      emoji: '🌸',
+      description: 'Danza elegante rodeada de pétalos de cerezo.',
+      rarity: 'ÉPICO',
+      color: Color(0xFFFF7AA2),
+      accentColor: Color(0xFFFFD6E4),
+      isDance: true,
+      priceGold: 800,
+      durationSec: 3.0,
+    ),
+    EmoteDef(
+      id: 'booyah_crown',
+      name: 'Corona Booyah',
+      emoji: '👑',
+      description: 'Celebra la victoria levantando la corona dorada.',
+      rarity: 'LEGENDARIO',
+      color: Color(0xFFFFD166),
+      accentColor: Color(0xFFFFF3B0),
+      priceGold: 1200,
+      durationSec: 2.8,
+    ),
+    EmoteDef(
+      id: 'kaze_flex',
+      name: 'Flex Kaze',
+      emoji: '😎',
+      description: 'Pose con actitud antes de entrar a la zona segura.',
+      rarity: 'ÉPICO',
+      color: Color(0xFF38BDF8),
+      accentColor: Color(0xFFE0F7FA),
+      priceDiamonds: 90,
+      durationSec: 2.5,
+    ),
+    EmoteDef(
+      id: 'volt_step',
+      name: 'Paso Volt',
+      emoji: '⚡',
+      description: 'Baile neon ultrarrápido con chispas eléctricas.',
+      rarity: 'MÍTICO',
+      color: Color(0xFFA855F7),
+      accentColor: Color(0xFFE879F9),
+      isDance: true,
+      priceDiamonds: 140,
+      durationSec: 3.2,
+    ),
+  ];
+
   static HeroProfile heroById(String id) =>
       heroes.firstWhere((h) => h.id == id, orElse: () => heroes.first);
 
@@ -996,6 +1114,9 @@ class GameCatalog {
 
   static WeaponDef weaponById(String id) =>
       weapons.firstWhere((w) => w.id == id, orElse: () => weapons.first);
+
+  static EmoteDef emoteById(String id) =>
+      emotes.firstWhere((e) => e.id == id, orElse: () => emotes.first);
 
   static MapDef mapById(String id) =>
       maps.firstWhere((m) => m.id == id, orElse: () => maps.first);

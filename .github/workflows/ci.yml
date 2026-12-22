@@ -1,0 +1,81 @@
+name: CI (Lint, Tests & Secret Scan)
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  secret-scan:
+    name: Escaneo de Secretos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verificar archivos prohibidos
+        run: |
+          if git ls-files | grep -E '(\.env$|\.jks$|\.keystore$|key\.properties$)'; then
+            echo "ERROR: Archivo de secretos detectado en el repositorio."
+            exit 1
+          fi
+      - name: Escaneo Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend-ci:
+    name: Backend Auth & API Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar sintaxis y ejecutar tests
+        run: |
+          node --check src/index.js
+          npm test
+
+  server-ci:
+    name: Authoritative Game Server Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - name: Instalar dependencias
+        run: npm install --no-audit --no-fund
+      - name: Verificar sintaxis y ejecutar tests
+        run: |
+          node --check server.js
+          npm test
+
+  flutter-ci:
+    name: Flutter Analyze & Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Obtener paquetes
+        run: flutter pub get
+      - name: Análisis estático
+        run: flutter analyze --no-fatal-infos
+      - name: Pruebas unitarias y widgets
+        run: flutter test

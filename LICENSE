@@ -1,0 +1,64 @@
+KAZE FIRE Source-Available License (Proprietary / Non-Commercial Community License)
+Version 1.0 — Copyright (c) 2026 Wandel Inc (Santo Domingo, Dominican Republic)
+All rights reserved except as expressly granted below.
+
+1. DEFINICIONES
+   - "Software": el código fuente, scripts de servidor, esquemas de base de datos,
+     documentación, herramientas y activos originales contenidos en este repositorio
+     (en adelante, "KAZE FIRE").
+   - "Licenciante": Wandel Inc, titular de los derechos de autor, marca comercial
+     y propiedad intelectual de KAZE FIRE.
+   - "Licenciatario" ("Usted"): cualquier persona física o jurídica que acceda,
+     clone, compile o ejecute el Software.
+
+2. CONCESIÓN DE LICENCIA (LECTURA, ESTUDIO Y CONTRIBUCIÓN)
+   Sujeto al cumplimiento estricto de esta Licencia, el Licenciante le otorga una
+   licencia personal, limitada, no exclusiva, revocable e intransferible para:
+   a) Ver, estudiar y analizar el código fuente del Software.
+   b) Compilar y ejecutar copias locales del Software exclusivamente para fines
+      personales, educativos, de prueba o de desarrollo interno sin fines de lucro.
+   c) Bifurcar ("fork") el repositorio dentro de GitHub y enviar solicitudes de
+      cambios (Pull Requests) al proyecto oficial de Wandel Inc.
+
+3. RESTRICCIONES (USO COMERCIAL Y MARCA)
+   Sin autorización previa y por escrito de Wandel Inc, Usted NO puede:
+   a) Comercializar, vender, alquilar, sublicenciar o monetizar el Software, ni
+      incluirlo en productos comerciales, anuncios o tiendas de aplicaciones
+      (Google Play, App Store, Steam, etc.).
+   b) Publicar, distribuir o alojar públicamente copias compiladas (APK, AAB,
+      ejecutables de Windows o servidores públicos) haciéndose pasar por el
+      servicio oficial de KAZE FIRE.
+   c) Usar el nombre "KAZE FIRE", "Wandel Inc", logotipos, nombres de personajes,
+      diseños artísticos, música o activos originales con fines comerciales o de
+      marca, ni registrar marcas similares que generen confusión.
+   d) Eliminar, ocultar o alterar los avisos de copyright, marca, firma digital o
+      esta Licencia en cualquier copia del Software.
+   e) Utilizar el Software para crear trampas (cheats), bots maliciosos, ataques
+      DoS, ingeniería inversa de protocolos privados o servicios que perjudiquen
+      la integridad de las partidas oficiales.
+
+4. CONTRIBUCIONES
+   Al enviar un Pull Request, parche o contribución al repositorio oficial de
+   Wandel Inc, Usted concede a Wandel Inc una licencia mundial, perpetua,
+   irrevocable, libre de regalías y sublicenciable para usar, modificar,
+   compilar, distribuir y comercializar dicha contribución como parte de
+   KAZE FIRE (salvo acuerdo por escrito distinto).
+
+5. AUSENCIA DE GARANTÍA Y LIMITACIÓN DE RESPONSABILIDAD
+   EL SOFTWARE SE PROPORCIONA "TAL CUAL" ("AS IS"), SIN GARANTÍA DE NINGÚN TIPO,
+   EXPRESA O IMPLÍCITA, INCLUIDAS LAS GARANTÍAS DE COMERCIABILIDAD, IDONEIDAD
+   PARA UN PROPÓSITO PARTICULAR Y NO INFRACCIÓN. EN NINGÚN CASO WANDEL INC O LOS
+   COLABORADORES SERÁN RESPONSABLES POR DAÑOS DIRECTOS, INDIRECTOS, INCIDENTALES,
+   ESPECIALES O CONSECUENTES DERIVADOS DEL USO O LA IMPOSIBILIDAD DE USO DEL
+   SOFTWARE.
+
+6. LICENCIAMIENTO COMERCIAL Y CONSULTAS
+   Para obtener una licencia comercial, permisos de marca, colaboraciones con
+   creadores o derechos de publicación, contacte a:
+   Wandel Inc — Santo Domingo, República Dominicana
+   Contacto: legal@wandel.inc (sustituir por el correo legal oficial)
+
+7. TERMINACIÓN
+   Cualquier incumplimiento de las condiciones anteriores termina automáticamente
+   los derechos concedidos bajo esta Licencia. Tras la terminación, Usted deberá
+   destruir todas las copias del Software en su posesión.

@@ -4,7 +4,8 @@
   "description": "Servidor WebSocket multijugador en tiempo real para KAZE FIRE v3.0.0 (Wandel Inc)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
   },
   "dependencies": {
     "ws": "^8.18.0"

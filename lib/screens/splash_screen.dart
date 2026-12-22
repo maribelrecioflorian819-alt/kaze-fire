@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import '../models/game_models.dart';
 import '../services/storage_service.dart';
@@ -130,10 +129,10 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Wandel Inc Emblem
+                        // New KAZE FIRE Emblem Logo
                         Container(
-                          width: 82,
-                          height: 82,
+                          width: 96,
+                          height: 96,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: const LinearGradient(
@@ -148,22 +147,16 @@ class _SplashScreenState extends State<SplashScreen>
                               BoxShadow(
                                 color: const Color(0xFFFF4D5A)
                                     .withValues(alpha: glow),
-                                blurRadius: 34,
+                                blurRadius: 36,
                                 spreadRadius: 6,
                               ),
                             ],
                           ),
                           padding: const EdgeInsets.all(3),
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color(0xFF0B0E18),
-                            ),
-                            child: Center(
-                              child: CustomPaint(
-                                size: const Size(46, 46),
-                                painter: _WandelCrestPainter(),
-                              ),
+                          child: ClipOval(
+                            child: Image.asset(
+                              'assets/images/kaze_fire_logo.png',
+                              fit: BoxFit.cover,
                             ),
                           ),
                         ),
@@ -291,42 +284,4 @@ class _SplashScreenState extends State<SplashScreen>
       ),
     );
   }
-}
-
-class _WandelCrestPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final paint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFD166), Color(0xFFFF3B5C)],
-      ).createShader(Rect.fromLTWH(0, 0, w, h))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 4.2
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    // Stylized geometric "W" blade emblem
-    final path = Path()
-      ..moveTo(w * 0.12, h * 0.24)
-      ..lineTo(w * 0.30, h * 0.78)
-      ..lineTo(w * 0.50, h * 0.38)
-      ..lineTo(w * 0.70, h * 0.78)
-      ..lineTo(w * 0.88, h * 0.24);
-    canvas.drawPath(path, paint);
-
-    // Subtle spark diamond above center
-    final star = Paint()..color = const Color(0xFFFFE082);
-    canvas.save();
-    canvas.translate(w * 0.50, h * 0.18);
-    canvas.rotate(pi / 4);
-    canvas.drawRect(Rect.fromCenter(center: Offset.zero, width: 6, height: 6), star);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

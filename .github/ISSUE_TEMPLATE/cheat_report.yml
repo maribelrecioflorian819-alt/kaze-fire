@@ -1,0 +1,52 @@
+name: 🚨 Reporte de Trampa / Abuso (Anti-Cheat)
+description: Reporta sospecha de hack, aimbot, speedhack, explotación de bug o sabotaje/trolling.
+title: "[ANTI-CHEAT] "
+labels: ["anti-cheat", "security-review"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Si encontraste una **vulnerabilidad técnica** del servidor o un exploit crítico reproducible, NO lo publiques aquí; usa **Security Advisories** según `SECURITY.md`.
+  - type: input
+    id: reported_uid
+    attributes:
+      label: ID del jugador reportado (KF-XXXXXX)
+      placeholder: "Ej: KF-904322"
+    validations:
+      required: true
+  - type: input
+    id: match_id
+    attributes:
+      label: match_id obligatorio
+      placeholder: "Ej: M-20261222-8F3A12"
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Tipo de infracción
+      multiple: true
+      options:
+        - Speedhack / Teletransporte
+        - Aimbot / Headshots imposibles
+        - Wallhack / Disparo sin línea de visión
+        - Cadencia de disparo / Munición infinita
+        - Trolling / Sabotaje de equipo / AFK
+        - Explotación de economía / máquina expendedora
+        - Abuso en chat / Suplantación
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Marca de tiempo / Evidencia / Descripción
+      placeholder: "Minuto 06:40 en Dojo Kaze: el jugador atravesó pared de hielo y eliminó a 3 en 0.2s."
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmación
+      options:
+        - label: Confirmo que este reporte es de buena fe y no incluye datos personales privados.
+          required: true

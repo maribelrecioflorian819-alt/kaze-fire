@@ -398,18 +398,33 @@ class _AuthScreenState extends State<AuthScreen> {
                           ),
                         ),
                         const SizedBox(height: 10),
-                        const Text(
-                          'KAZE FIRE',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 52,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 4,
-                            height: 1.0,
-                            shadows: [
-                              Shadow(color: Color(0xFFFF3B5C), blurRadius: 24),
-                            ],
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(14),
+                              child: Image.asset(
+                                'assets/images/kaze_fire_logo.png',
+                                width: 58,
+                                height: 58,
+                                fit: BoxFit.cover,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            const Text(
+                              'KAZE FIRE',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 46,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 4,
+                                height: 1.0,
+                                shadows: [
+                                  Shadow(color: Color(0xFFFF3B5C), blurRadius: 24),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 6),
                         const Text(

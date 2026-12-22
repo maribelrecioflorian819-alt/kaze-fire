@@ -1190,3 +1190,186 @@ class ShopDialog extends StatelessWidget {
         ),
       );
 }
+
+class EmotesDialog extends StatelessWidget {
+  final UserAccount account;
+  final String equippedEmoteId;
+  final ValueChanged<String> onEquip;
+  final ValueChanged<EmoteDef> onPreview;
+  final ValueChanged<EmoteDef> onBuy;
+
+  const EmotesDialog({
+    super.key,
+    required this.account,
+    required this.equippedEmoteId,
+    required this.onEquip,
+    required this.onPreview,
+    required this.onBuy,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ModalFrame(
+      title: 'EMOTES Y BAILES  •  ¡ROCKY GRATIS!',
+      icon: Icons.emoji_emotions_rounded,
+      accent: const Color(0xFFFFB703),
+      child: GridView.builder(
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: 1.05,
+        ),
+        itemCount: GameCatalog.emotes.length,
+        itemBuilder: (_, i) {
+          final e = GameCatalog.emotes[i];
+          final unlocked = e.isFree || account.unlockedEmoteIds.contains(e.id);
+          final equipped = equippedEmoteId == e.id;
+          return Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  e.color.withValues(alpha: 0.22),
+                  const Color(0xFF0E1322).withValues(alpha: 0.92),
+                ],
+              ),
+              border: Border.all(
+                color: equipped
+                    ? const Color(0xFF22C55E)
+                    : e.isFree
+                        ? const Color(0xFFFFD166)
+                        : e.color.withValues(alpha: 0.55),
+                width: equipped || e.isFree ? 2.2 : 1.2,
+              ),
+            ),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: e.isFree
+                            ? const Color(0xFF22C55E)
+                            : e.color.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        e.isFree ? 'GRATIS' : e.rarity,
+                        style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 8.5,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    if (e.isDance)
+                      const Icon(Icons.music_note_rounded,
+                          color: Color(0xFFFFD166), size: 14),
+                  ],
+                ),
+                Expanded(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(e.emoji, style: const TextStyle(fontSize: 32)),
+                        const SizedBox(height: 2),
+                        Text(
+                          e.name.toUpperCase(),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 12,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        Text(
+                          e.description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 8.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 26,
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            side: BorderSide(color: e.accentColor),
+                            foregroundColor: Colors.white,
+                            padding: EdgeInsets.zero,
+                          ),
+                          onPressed: () {
+                            onPreview(e);
+                            Navigator.pop(context);
+                          },
+                          child: const Text(
+                            'PROBAR',
+                            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: SizedBox(
+                        height: 26,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: equipped
+                                ? const Color(0xFF22C55E)
+                                : unlocked
+                                    ? e.color
+                                    : const Color(0xFFFFB703),
+                            foregroundColor: Colors.black,
+                            padding: EdgeInsets.zero,
+                          ),
+                          onPressed: equipped
+                              ? null
+                              : unlocked
+                                  ? () {
+                                      onEquip(e.id);
+                                      Navigator.pop(context);
+                                    }
+                                  : () => onBuy(e),
+                          child: Text(
+                            equipped
+                                ? 'ACTIVO'
+                                : unlocked
+                                    ? 'EQUIPAR'
+                                    : e.priceDiamonds > 0
+                                        ? '${e.priceDiamonds} 💎'
+                                        : '${e.priceGold} ORO',
+                            style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

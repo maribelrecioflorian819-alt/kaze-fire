@@ -137,6 +137,7 @@ class MatchScreen extends StatefulWidget {
   final GameModeType mode;
   final HudSettings hudSettings;
   final MultiplayerService multiplayer;
+  final String equippedEmoteId;
 
   const MatchScreen({
     super.key,
@@ -150,6 +151,7 @@ class MatchScreen extends StatefulWidget {
     required this.mode,
     required this.hudSettings,
     required this.multiplayer,
+    this.equippedEmoteId = 'rocky',
   });
 
   @override
@@ -1447,24 +1449,90 @@ class _MatchScreenState extends State<MatchScreen>
                     _player.isCrouching ? 'BAJO' : 'ALTO',
                     const Color(0xFF94A3B8),
                     onTap: () => setState(() => _player.isCrouching = !_player.isCrouching)),
-                // Quick emote button
+                // Quick emote button (tap = equipped emote / Rocky dance, long-press = selector)
                 Positioned(
                   right: 12,
                   top: 62,
                   child: GestureDetector(
                     onTap: () {
-                      final emotes = ['🔥', '👑', '🌸', '😎', '💥'];
-                      _player.emoteText = emotes[_rng.nextInt(emotes.length)];
-                      _player.emoteTimer = 2.0;
+                      final emote = GameCatalog.emoteById(widget.equippedEmoteId);
+                      setState(() {
+                        _player.emoteText = emote.bubbleText;
+                        _player.emoteTimer = emote.durationSec;
+                      });
+                      _floats.add(_FloatingText(
+                        pos: _player.pos + const Offset(0, -34),
+                        text: emote.isDance ? '♪ ${emote.name}!' : emote.bubbleText,
+                        color: emote.color,
+                        size: 13,
+                      ));
+                      widget.multiplayer.send({
+                        'type': 'emote',
+                        'uid': widget.account.uid,
+                        'emoteId': emote.id,
+                        'text': emote.bubbleText,
+                      });
+                    },
+                    onLongPress: () {
+                      showModalBottomSheet(
+                        context: context,
+                        backgroundColor: const Color(0xFF0E1322),
+                        builder: (ctx) {
+                          final unlocked = GameCatalog.emotes
+                              .where((e) =>
+                                  e.isFree ||
+                                  widget.account.unlockedEmoteIds.contains(e.id))
+                              .toList();
+                          return Padding(
+                            padding: const EdgeInsets.all(14),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: unlocked.map((e) {
+                                return ActionChip(
+                                  backgroundColor: e.color.withValues(alpha: 0.2),
+                                  side: BorderSide(color: e.color),
+                                  label: Text(
+                                    '${e.emoji} ${e.name}${e.isFree ? ' (GRATIS)' : ''}',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    Navigator.pop(ctx);
+                                    setState(() {
+                                      _player.emoteText = e.bubbleText;
+                                      _player.emoteTimer = e.durationSec;
+                                    });
+                                    widget.multiplayer.send({
+                                      'type': 'emote',
+                                      'uid': widget.account.uid,
+                                      'emoteId': e.id,
+                                      'text': e.bubbleText,
+                                    });
+                                  },
+                                );
+                              }).toList(),
+                            ),
+                          );
+                        },
+                      );
                     },
                     child: Container(
-                      padding: const EdgeInsets.all(6),
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                       decoration: BoxDecoration(
                         color: Colors.black54,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white24),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFFFB703).withValues(alpha: 0.8),
+                        ),
                       ),
-                      child: const Text('😎', style: TextStyle(fontSize: 15)),
+                      child: Text(
+                        GameCatalog.emoteById(widget.equippedEmoteId).emoji,
+                        style: const TextStyle(fontSize: 15),
+                      ),
                     ),
                   ),
                 ),

@@ -1,0 +1,115 @@
+name: Release (Changelog & Builds)
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    name: Build Android (APK & AAB)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Configurar firma release desde GitHub Secrets (si existe)
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/upload-keystore.jks
+            cat <<EOF > android/key.properties
+          storePassword=$STORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$KEY_ALIAS
+          storeFile=../upload-keystore.jks
+          EOF
+          fi
+      - name: Compilar APK y AAB
+        run: |
+          flutter pub get
+          flutter build apk --release --split-per-abi
+          flutter build appbundle --release
+      - name: Preparar artefactos
+        run: |
+          mkdir -p dist/android
+          cp build/app/outputs/flutter-apk/*.apk dist/android/
+          cp build/app/outputs/bundle/release/*.aab dist/android/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-builds
+          path: dist/android/*
+
+  package-server:
+    name: Package Server & Backend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empaquetar servidor y backend
+        run: |
+          mkdir -p dist/server
+          tar -czf dist/server/kaze-fire-server-${{ github.ref_name }}.tar.gz \
+            server/ backend/ --exclude='node_modules' --exclude='.env'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-bundle
+          path: dist/server/*
+
+  publish-release:
+    name: Publicar GitHub Release con Changelog Automático
+    needs: [build-android, package-server]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Generar checksums SHA-256
+        run: |
+          cd dist
+          sha256sum * > SHA256SUMS.txt
+      - name: Generar notas de parche automáticas
+        id: changelog
+        run: |
+          PREV_TAG=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || echo "")
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="${PREV_TAG}..HEAD"
+          else
+            RANGE="HEAD~20..HEAD"
+          fi
+          {
+            echo "## Novedades de ${{ github.ref_name }}"
+            echo ""
+            echo "### Cambios incluidos"
+            git log --pretty=format:"- %s (%h)" "$RANGE" || true
+            echo ""
+            echo ""
+            echo "### Artefactos y verificación"
+            echo "- Android APK (por ABI) y Google Play AAB"
+            echo "- Bundle de Servidor WebSocket + Backend Auth"
+            echo "- Verificación de integridad: \`SHA256SUMS.txt\`"
+          } > RELEASE_NOTES.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: "KAZE FIRE ${{ github.ref_name }}"
+          body_path: RELEASE_NOTES.md
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') }}
+          files: |
+            dist/*

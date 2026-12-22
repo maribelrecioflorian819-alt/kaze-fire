@@ -1,0 +1,64 @@
+name: 🐛 Reporte de Bug
+description: Reporta un error técnico, caída (crash), fallo visual o de red en KAZE FIRE.
+title: "[BUG] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por ayudar a mejorar **KAZE FIRE**. Nunca incluyas contraseñas, correos privados ni tokens en este formulario.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Plataforma
+      options:
+        - Android (APK/AAB)
+        - Windows
+        - Servidor / Backend
+        - Web / Editor HUD
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión del juego
+      placeholder: "Ej: v4.0.0+4 (build 2026.12)"
+    validations:
+      required: true
+  - type: input
+    id: match_id
+    attributes:
+      label: ID de partida (match_id, opcional)
+      placeholder: "Ej: M-20261222-8F3A12"
+  - type: dropdown
+    id: graphics_preset
+    attributes:
+      label: Preset gráfico / Dispositivo
+      options:
+        - Suave
+        - Estándar
+        - Ultra
+        - FPS Altos
+        - Ahorro de batería
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Entrar a Isla Sakura en Squad
+        2. Comprar tarjeta de revivir en máquina expendedora
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamiento esperado vs. observado
+      placeholder: "Esperaba X, pero ocurrió Y."
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Capturas (anonimizadas)
+      render: shell

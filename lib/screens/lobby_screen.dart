@@ -30,6 +30,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   String _equippedPetId = 'kitsune';
   String _primaryWeaponId = 'm4a1_dragon';
   String _secondaryWeaponId = 'mp40_sakura';
+  String _equippedEmoteId = 'rocky';
   String _selectedMapId = 'isla_sakura';
   GameModeType _mode = GameModeType.clasificatoria;
   SquadSizeMode _squadSize = SquadSizeMode.escuadra;
@@ -45,6 +46,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
   bool _isMatching = false;
   int _matchSeconds = 0;
   Timer? _matchTimer;
+  EmoteDef? _activeEmote;
+  Timer? _emoteBannerTimer;
 
   @override
   void initState() {
@@ -101,12 +104,28 @@ class _LobbyScreenState extends State<LobbyScreen> {
       _equippedPetId = loadout['pet'] ?? _equippedPetId;
       _primaryWeaponId = loadout['primary'] ?? _primaryWeaponId;
       _secondaryWeaponId = loadout['secondary'] ?? _secondaryWeaponId;
+      _equippedEmoteId = loadout['emote'] ?? _equippedEmoteId;
       _selectedMapId = loadout['map'] ?? _selectedMapId;
       _friends = friends;
       _requests = requests;
       _hudSettings = hud;
       _rebuildSquad();
     });
+  }
+
+  void _playLobbyEmote(EmoteDef emote) {
+    _emoteBannerTimer?.cancel();
+    setState(() => _activeEmote = emote);
+    _toast(
+      emote.isDance ? '♪ Bailando ${emote.name} ${emote.emoji}' : emote.bubbleText,
+      bg: emote.color.withValues(alpha: 0.9),
+    );
+    _emoteBannerTimer = Timer(
+      Duration(milliseconds: (emote.durationSec * 1000).round()),
+      () {
+        if (mounted) setState(() => _activeEmote = null);
+      },
+    );
   }
 
   void _rebuildSquad() {
@@ -266,6 +285,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           mode: _mode,
           hudSettings: _hudSettings,
           multiplayer: _mp,
+          equippedEmoteId: _equippedEmoteId,
         ),
       ),
     );
@@ -305,6 +325,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   @override
   void dispose() {
     _matchTimer?.cancel();
+    _emoteBannerTimer?.cancel();
     _mpSub?.cancel();
     _chatCtrl.dispose();
     _mp.dispose();
@@ -449,22 +470,36 @@ class _LobbyScreenState extends State<LobbyScreen> {
           ),
         ),
         const SizedBox(width: 10),
-        // Wandel Inc compact badge
+        // New KAZE FIRE logo + Wandel Inc compact badge
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.45),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFFFFD166).withValues(alpha: 0.4)),
+            color: Colors.black.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFFFD166).withValues(alpha: 0.5)),
           ),
-          child: const Text(
-            'WANDEL INC',
-            style: TextStyle(
-              color: Color(0xFFFFD166),
-              fontSize: 9.5,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 1.4,
-            ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipOval(
+                child: Image.asset(
+                  'assets/images/kaze_fire_logo.png',
+                  width: 18,
+                  height: 18,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 5),
+              const Text(
+                'WANDEL INC',
+                style: TextStyle(
+                  color: Color(0xFFFFD166),
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.4,
+                ),
+              ),
+            ],
           ),
         ),
         const Spacer(),
@@ -704,6 +739,46 @@ class _LobbyScreenState extends State<LobbyScreen> {
               ),
             );
           }),
+          _menuBtn(Icons.emoji_emotions, 'EMOTES', const Color(0xFF22C55E), () {
+            showDialog(
+              context: context,
+              builder: (_) => EmotesDialog(
+                account: _account,
+                equippedEmoteId: _equippedEmoteId,
+                onEquip: (id) async {
+                  setState(() => _equippedEmoteId = id);
+                  await StorageService.saveLoadout(emote: id);
+                  _playLobbyEmote(GameCatalog.emoteById(id));
+                },
+                onPreview: _playLobbyEmote,
+                onBuy: (e) async {
+                  if (e.priceDiamonds > 0) {
+                    if (_account.diamonds < e.priceDiamonds) {
+                      _toast('Diamantes insuficientes.');
+                      return;
+                    }
+                    await _saveAccount(_account.copyWith(
+                      diamonds: _account.diamonds - e.priceDiamonds,
+                      unlockedEmoteIds: [..._account.unlockedEmoteIds, e.id],
+                    ));
+                  } else if (e.priceGold > 0) {
+                    if (_account.gold < e.priceGold) {
+                      _toast('Oro insuficiente.');
+                      return;
+                    }
+                    await _saveAccount(_account.copyWith(
+                      gold: _account.gold - e.priceGold,
+                      unlockedEmoteIds: [..._account.unlockedEmoteIds, e.id],
+                    ));
+                  }
+                  setState(() => _equippedEmoteId = e.id);
+                  await StorageService.saveLoadout(emote: e.id);
+                  if (mounted) Navigator.pop(context);
+                  _playLobbyEmote(e);
+                },
+              ),
+            );
+          }),
           _menuBtn(Icons.storefront, 'TIENDA', const Color(0xFFFFD166), () {
             showDialog(
               context: context,
@@ -817,8 +892,56 @@ class _LobbyScreenState extends State<LobbyScreen> {
   }
 
   Widget _buildCenterShowcase(HeroProfile hero, PetProfile pet, WeaponDef primary) {
+    final equippedEmote = GameCatalog.emoteById(_equippedEmoteId);
     return Stack(
       children: [
+        if (_activeEmote != null)
+          Positioned(
+            top: 12,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: TweenAnimationBuilder<double>(
+                key: ValueKey('${_activeEmote!.id}-${DateTime.now().second}'),
+                tween: Tween(begin: 0.85, end: 1.0),
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.elasticOut,
+                builder: (_, value, child) => Transform.scale(scale: value, child: child),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0E1322).withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: _activeEmote!.color, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _activeEmote!.color.withValues(alpha: 0.55),
+                        blurRadius: 18,
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(_activeEmote!.emoji, style: const TextStyle(fontSize: 22)),
+                      const SizedBox(width: 8),
+                      Text(
+                        _activeEmote!.isDance
+                            ? '♪ BAILANDO ${_activeEmote!.name.toUpperCase()}!'
+                            : _activeEmote!.name.toUpperCase(),
+                        style: TextStyle(
+                          color: _activeEmote!.color,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         // Hero quote & equipped loadout chip bottom-center
         Positioned(
           left: 16,
@@ -851,6 +974,15 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   _loadoutChip(Icons.gps_fixed, primary.name, primary.color),
                   const SizedBox(width: 6),
                   _loadoutChip(Icons.pets, pet.name, pet.primaryColor),
+                  const SizedBox(width: 6),
+                  GestureDetector(
+                    onTap: () => _playLobbyEmote(equippedEmote),
+                    child: _loadoutChip(
+                      Icons.emoji_emotions,
+                      '${equippedEmote.emoji} ${equippedEmote.name}',
+                      equippedEmote.color,
+                    ),
+                  ),
                 ],
               ),
             ],

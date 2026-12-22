@@ -1,0 +1,27 @@
+name: 💡 Propuesta de Mejora / Feature
+description: Sugiere un nuevo modo, evento de temporada, balance de armas o mejora técnica.
+title: "[FEAT] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Combate / Armas / Arsenal
+        - Mapa / Biomas / Eventos dinámicos
+        - Auth / Seguridad / Roles
+        - Clanes / Honor / Social
+        - Rendimiento móvil / UI / HUD
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Descripción de la propuesta
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impacto en jugabilidad, balance o rendimiento móvil
