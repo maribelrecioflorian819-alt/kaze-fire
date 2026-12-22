@@ -8,10 +8,7 @@ Juego estilo **Free Fire anime** compilado en **Flutter 3.50** para Android (pan
 - **Versión:** `3.0.0` (`versionCode 3`)
 - **Compatibilidad:** Android 7.0+ (`minSdk 24`, `targetSdk 35`)
 - **Firma:** Certificado de release `CN=Wandel Inc, OU=KazeFire Studio, O=Wandel Inc, L=Santo Domingo, C=DO` (**apksigner verificado**)
-- **APK SHA-256:** `30ff728cad885d20acc0be32ca5648535950d7e6363ce5e3d280d2c18087df46`
-- **Certificado SHA-1 (para Google OAuth):** `D6:D1:43:A6:55:8B:4C:9A:F1:69:41:F8:2E:09:4A:A5:5F:AC:4A:15`
-- **Versión anterior:** [`KAZE_FIRE_v2_release.apk`](https://github.com/maribelrecioflorian819-alt/kaze-fire/raw/main/KAZE_FIRE_v2_release.apk) (conservada)
-
+- *
 ## Novedades de v3.0.0 (Wandel Inc)
 - **Pantalla de carga Wandel Inc:** Splash cinematográfico animado con emblema Wandel, energía carmesí/dorada, pétalos de sakura y barra de carga por etapas.
 - **Google OAuth + Cuentas persistentes:** Integración real con `google_sign_in` v7 (`AuthService`), cuenta Wandel Inc y modo Invitado, con guardado automático (`shared_preferences`).
