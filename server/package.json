@@ -1,0 +1,12 @@
+{
+  "name": "kaze-fire-multiplayer-server",
+  "version": "3.0.0",
+  "description": "Servidor WebSocket multijugador en tiempo real para KAZE FIRE v3.0.0 (Wandel Inc)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
